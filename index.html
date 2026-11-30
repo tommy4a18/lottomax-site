@@ -166,6 +166,8 @@ details.more .cards{margin-top:14px}
 /* generator */
 .gen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:start}
 .opts{display:grid;gap:17px}
+.opts-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn.sm{padding:5px 12px;min-height:34px;font-size:13.5px;font-weight:600}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .row output{font-family:var(--display);font-size:28px;font-weight:800;color:var(--gold);min-width:2ch}
 input[type=range]{accent-color:var(--gold);flex:1;min-width:140px}
@@ -368,7 +370,7 @@ footer p{max-width:60ch;line-height:1.68}
   <p class="note-sm" data-i18n="g_note"></p>
   <div class="gen">
     <div class="panel opts">
-      <h3 data-i18n="gf_title"></h3>
+      <div class="opts-top"><h3 data-i18n="gf_title"></h3><button class="btn sm" id="gReset" data-i18n="reset"></button></div>
       <div><label for="gLines" data-i18n="g_lines"></label>
         <div class="row"><input type="range" id="gLines" min="1" max="10" value="4"><output id="gLinesOut">4</output></div></div>
       <div><label for="gExlast" data-i18n="g_exlast"></label>
@@ -1172,6 +1174,9 @@ function bind(){
     const iss=chkIssues();$('#chkMsg').textContent=iss.dup.length?t('c_err_dup',{list:iss.dup.join(', ')}):'';
     if(k<6&&(v.length>=2||(v.length===1&&+v*10>POOL())))all[k+1].focus()});
   $('#chkIn').addEventListener('keydown',e=>{if(e.key==='Enter')doCheck()});
+  $('#gReset').onclick=()=>{S.g={lines:4,exlast:0,excombo:true,sum:false,oe:false,run:false,bday:false,inc:new Set(),exc:new Set()};
+    $('#gExcombo').checked=true;['gSum','gOe','gRun','gBday'].forEach(i=>$('#'+i).checked=false);
+    $('#gMsg').textContent='';renderGenStatic()};
   $('#gLines').oninput=e=>{S.g.lines=+e.target.value;$('#gLinesOut').textContent=S.g.lines};
   $('#gExlast').onchange=e=>{S.g.exlast=+e.target.value;renderGenStatic()};
   [['gExcombo','excombo'],['gSum','sum'],['gOe','oe'],['gRun','run'],['gBday','bday']].forEach(([i,k])=>$('#'+i).onchange=e=>{S.g[k]=e.target.checked;renderGenStatic()});
