@@ -230,6 +230,13 @@ footer p{max-width:60ch;line-height:1.68}
 
 @media (max-width:860px){
   .hero .wrap,.gen,.two,.chk{grid-template-columns:1fr}
+  /* phones: the draw button and results come before the filter panel, so the
+     button is reachable without scrolling past the 52-number grid */
+  .gen .machine{order:1}
+  .gen .opts{order:2}
+  /* four summary cards sit two-up so the results table starts higher */
+  .side{grid-template-columns:1fr 1fr}
+  .side .next,.side div:last-child{grid-column:1/-1}
   .machine{position:static}
   .top .wrap{gap:4px 12px;min-height:54px}
   .top nav{order:3;flex-basis:100%;flex-wrap:wrap;gap:2px 0;justify-content:space-between;padding-bottom:2px}
@@ -1148,7 +1155,9 @@ function go(){if(S.busy)return;$('#gMsg').textContent='';const lines=drawLines(S
   if(lines.length<S.g.lines)$('#gMsg').textContent=t('g_err');S.out=lines;
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('#gOut').innerHTML=linesHtml(lines,!still);$('#gCopy').hidden=false;$('#gGo').textContent=t('g_again');
-  if(!still)animate('#gOut',$('#gGo'),'g_again')}
+  if(!still)animate('#gOut',$('#gGo'),'g_again');revealOut()}
+function revealOut(){const e=$('#gOut'),r=e.getBoundingClientRect();
+  if(r.top>innerHeight-90)e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function qGo(){if(S.busy)return;const lines=drawLines(S.q.lines);if(!lines)return;S.q.out=lines;
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('#qOut').innerHTML=linesHtml(lines,!still);$('#qCopy').hidden=false;
