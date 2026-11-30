@@ -87,6 +87,12 @@ section{padding:var(--gap-sec) 0;border-top:1px solid var(--line)}
 .sub{color:var(--dim);max-width:var(--measure);margin:16px 0 28px}
 .filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:20px}
 .filters label{display:grid;gap:4px;font-size:13px;color:var(--dim);font-weight:600}
+/* long option text (e.g. French) must not push the select past the viewport */
+.filters label{min-width:0}
+.filters select{width:100%;text-overflow:ellipsis}
+.fdates{display:flex;gap:12px;align-items:end;flex:1 1 300px;min-width:0}
+.fdates label{flex:1;min-width:0}
+.fdates input[type=date]{width:100%;min-width:0}
 .filters label.check{display:flex;color:var(--ink);font-size:15px;font-weight:400;padding-bottom:9px}
 .btn{background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600}
 .btn:hover{border-color:var(--gold);color:var(--gold)}
@@ -154,8 +160,8 @@ details.more .cards{margin-top:14px}
 
 /* checker */
 .chk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:start}
-.chkin{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
-.chkin input{width:58px;text-align:center;font-weight:700;font-size:17px;padding:8px 4px;-moz-appearance:textfield}
+.chkin{display:flex;gap:clamp(3px,1.1vw,7px);flex-wrap:nowrap;margin:18px 0 8px}
+.chkin input{width:clamp(30px,8.6vw,54px);text-align:center;font-weight:700;font-size:clamp(15px,3.9vw,17px);padding:8px 2px;-moz-appearance:textfield}
 .chkin input.bad{border-color:var(--warn);background:#3a1a14;color:#ffd9cc}
 .chkin input::-webkit-outer-spin-button,.chkin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .res{display:grid;gap:20px}
@@ -233,6 +239,12 @@ footer p{max-width:60ch;line-height:1.68}
 }
 /* Past results: on phones each draw becomes a stacked card instead of a wide table */
 @media (max-width:700px){
+  .lrow{grid-template-columns:1fr;gap:5px;padding:13px 0}
+  .lrow .lab{font-size:12px;min-width:0;letter-spacing:.12em}
+  .lrow .meta{grid-column:1}
+  .lrow .balls{gap:clamp(3px,1.2vw,6px);flex-wrap:nowrap}
+  .lrow .ball{width:clamp(29px,8.5vw,40px);height:clamp(29px,8.5vw,40px);font-size:clamp(13px,3.6vw,17px)}
+  .dlg .lrow .ball{width:clamp(28px,8vw,36px);height:clamp(28px,8vw,36px);font-size:clamp(13px,3.4vw,16px)}
   table{min-width:0}
   thead{display:none}
   tbody tr{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:7px 14px;padding:13px 15px;border-bottom:1px solid var(--line)}
@@ -304,8 +316,7 @@ footer p{max-width:60ch;line-height:1.68}
   <div class="filters">
     <label><span data-i18n="f_year"></span><select id="fYear"></select></label>
     <label><span data-i18n="f_day"></span><select id="fDow"></select></label>
-    <label><span data-i18n="f_from"></span><input type="date" id="fFrom"></label>
-    <label><span data-i18n="f_to"></span><input type="date" id="fTo"></label>
+    <div class="fdates"><label><span data-i18n="f_from"></span><input type="date" id="fFrom"></label><label><span data-i18n="f_to"></span><input type="date" id="fTo"></label></div>
     <label><span data-i18n="f_nums"></span><input type="text" id="fNums" inputmode="numeric" size="12"></label>
     <button class="btn" id="fReset" data-i18n="reset"></button>
   </div>
@@ -353,6 +364,7 @@ footer p{max-width:60ch;line-height:1.68}
     <div class="panel">
       <h3 data-i18n="c_your"></h3>
       <div class="chkin" id="chkIn"></div>
+      <p class="hint" id="chkRange"></p>
       <div class="row">
         <button class="go" id="chkGo" style="font-size:21px;padding:11px 22px;min-height:48px" data-i18n="c_check"></button>
         <button class="btn" id="chkClear" data-i18n="c_clear"></button>
@@ -480,7 +492,7 @@ method_b:"Each number's count was compared with an even spread using a chi-squar
 new_note:"Only {n} draws have used the 1–52 pool, so anything about 51 and 52 rests on a small sample.",
 
 c_title:"Check your numbers",c_sub:"Enter seven numbers to see how they did against the latest draw.",
-c_your:"Your seven numbers",c_check:"Check",c_clear:"Clear",c_err_dup:"These numbers are entered more than once: {list}.",c_err:"Enter seven different numbers between 1 and {n}.",
+c_your:"Your seven numbers",c_range:"Numbers from 1 to {n}.",c_check:"Check",c_clear:"Clear",c_err_dup:"These numbers are entered more than once: {list}.",c_err:"Enter seven different numbers between 1 and {n}.",
 c_latest:"Against the latest draw",c_latest_r:"{k} of 7 matched",c_plus_bonus:"plus the bonus number",
 c_best:"Closest match since 2009",c_best_r:"{k} of 7",c_best_more:"and {n} other draw(s)",
 c_never:"This exact combination has never been drawn. Neither has any other — all {n} draws are different.",
@@ -561,7 +573,7 @@ method_b:"La fréquence de chaque numéro a été comparée à une répartition 
 new_note:"Seulement {n} tirages ont utilisé le bassin 1–52 : tout ce qui concerne le 51 et le 52 repose sur un petit échantillon.",
 
 c_title:"Vérifiez vos numéros",c_sub:"Entrez sept numéros pour voir leur résultat au dernier tirage.",
-c_your:"Vos sept numéros",c_check:"Vérifier",c_clear:"Effacer",c_err_dup:"Ces numéros sont saisis plus d'une fois : {list}.",c_err:"Entrez sept numéros différents entre 1 et {n}.",
+c_your:"Vos sept numéros",c_range:"Numéros de 1 à {n}.",c_check:"Vérifier",c_clear:"Effacer",c_err_dup:"Ces numéros sont saisis plus d'une fois : {list}.",c_err:"Entrez sept numéros différents entre 1 et {n}.",
 c_latest:"Au dernier tirage",c_latest_r:"{k} sur 7 corrects",c_plus_bonus:"plus le numéro complémentaire",
 c_best:"Meilleur rapprochement depuis 2009",c_best_r:"{k} sur 7",c_best_more:"et {n} autre(s) tirage(s)",
 c_never:"Cette combinaison exacte n'est jamais sortie. Aucune autre non plus — les {n} tirages sont tous différents.",
@@ -642,7 +654,7 @@ method_b:"以卡方檢定比較各號碼的出現次數與平均分布。p 值�
 new_note:"1–52 號碼範圍僅使用了 {n} 期，有關 51 及 52 的結論建基於較小樣本。",
 
 c_title:"核對你的號碼",c_sub:"輸入七個號碼，查看對最新一期的中獎情況。",
-c_your:"你的七個號碼",c_check:"核對",c_clear:"清除",c_err_dup:"以下號碼重複輸入了：{list}。",c_err:"請輸入七個不相同、介乎 1 至 {n} 的號碼。",
+c_your:"你的七個號碼",c_range:"請輸入 1 至 {n} 之間的號碼。",c_check:"核對",c_clear:"清除",c_err_dup:"以下號碼重複輸入了：{list}。",c_err:"請輸入七個不相同、介乎 1 至 {n} 的號碼。",
 c_latest:"對最新一期",c_latest_r:"七個中 {k} 個",c_plus_bonus:"另中特別號碼",
 c_best:"2009 年至今最接近的一期",c_best_r:"七個中 {k} 個",c_best_more:"另有 {n} 期相同",
 c_never:"此組合從未開出。其他組合亦然，全部 {n} 期均不相同。",
@@ -723,7 +735,7 @@ method_b:"以卡方检验比较各号码的出现次数与平均分布。p 值�
 new_note:"1–52 号码范围仅使用了 {n} 期，有关 51 及 52 的结论建立在较小样本上。",
 
 c_title:"核对你的号码",c_sub:"输入七个号码，查看对最新一期的中奖情况。",
-c_your:"你的七个号码",c_check:"核对",c_clear:"清除",c_err_dup:"以下号码重复输入了：{list}。",c_err:"请输入七个不相同、介于 1 至 {n} 的号码。",
+c_your:"你的七个号码",c_range:"请输入 1 至 {n} 之间的号码。",c_check:"核对",c_clear:"清除",c_err_dup:"以下号码重复输入了：{list}。",c_err:"请输入七个不相同、介于 1 至 {n} 的号码。",
 c_latest:"对最新一期",c_latest_r:"七个中 {k} 个",c_plus_bonus:"另中特别号码",
 c_best:"2009 年至今最接近的一期",c_best_r:"七个中 {k} 个",c_best_more:"另有 {n} 期相同",
 c_never:"此组合从未开出。其他组合亦然，全部 {n} 期均不相同。",
@@ -804,7 +816,7 @@ method_b:"ਹਰ ਨੰਬਰ ਦੀ ਗਿਣਤੀ ਦੀ ਤੁਲਨਾ ਕ�
 new_note:"1–52 ਦੀ ਹੱਦ ਨਾਲ ਸਿਰਫ਼ {n} ਡਰਾਅ ਹੋਏ ਹਨ, ਇਸ ਲਈ 51 ਅਤੇ 52 ਬਾਰੇ ਹਰ ਗੱਲ ਛੋਟੇ ਨਮੂਨੇ 'ਤੇ ਟਿਕੀ ਹੈ।",
 
 c_title:"ਆਪਣੇ ਨੰਬਰ ਜਾਂਚੋ",c_sub:"ਸੱਤ ਨੰਬਰ ਭਰੋ ਅਤੇ ਤਾਜ਼ਾ ਡਰਾਅ ਨਾਲ ਉਨ੍ਹਾਂ ਦਾ ਨਤੀਜਾ ਦੇਖੋ।",
-c_your:"ਤੁਹਾਡੇ ਸੱਤ ਨੰਬਰ",c_check:"ਜਾਂਚੋ",c_clear:"ਮਿਟਾਓ",c_err_dup:"ਇਹ ਨੰਬਰ ਇੱਕ ਤੋਂ ਵੱਧ ਵਾਰ ਭਰੇ ਗਏ ਹਨ: {list}।",c_err:"1 ਤੋਂ {n} ਵਿਚਕਾਰ ਸੱਤ ਵੱਖ-ਵੱਖ ਨੰਬਰ ਭਰੋ।",
+c_your:"ਤੁਹਾਡੇ ਸੱਤ ਨੰਬਰ",c_range:"1 ਤੋਂ {n} ਤੱਕ ਦੇ ਨੰਬਰ।",c_check:"ਜਾਂਚੋ",c_clear:"ਮਿਟਾਓ",c_err_dup:"ਇਹ ਨੰਬਰ ਇੱਕ ਤੋਂ ਵੱਧ ਵਾਰ ਭਰੇ ਗਏ ਹਨ: {list}।",c_err:"1 ਤੋਂ {n} ਵਿਚਕਾਰ ਸੱਤ ਵੱਖ-ਵੱਖ ਨੰਬਰ ਭਰੋ।",
 c_latest:"ਤਾਜ਼ਾ ਡਰਾਅ ਦੇ ਮੁਕਾਬਲੇ",c_latest_r:"7 ਵਿੱਚੋਂ {k} ਮਿਲੇ",c_plus_bonus:"ਨਾਲ ਬੋਨਸ ਨੰਬਰ ਵੀ",
 c_best:"2009 ਤੋਂ ਸਭ ਤੋਂ ਨੇੜਲਾ ਮੇਲ",c_best_r:"7 ਵਿੱਚੋਂ {k}",c_best_more:"ਅਤੇ {n} ਹੋਰ ਡਰਾਅ",
 c_never:"ਇਹ ਸੁਮੇਲ ਕਦੇ ਨਹੀਂ ਨਿਕਲਿਆ। ਕੋਈ ਹੋਰ ਵੀ ਨਹੀਂ — ਸਾਰੇ {n} ਡਰਾਅ ਵੱਖਰੇ ਹਨ।",
@@ -885,7 +897,7 @@ method_b:"हर नंबर की गिनती की तुलना क�
 new_note:"1–52 की सीमा से सिर्फ़ {n} ड्रॉ हुए हैं, इसलिए 51 और 52 के बारे में हर बात छोटे नमूने पर टिकी है।",
 
 c_title:"अपने नंबर जाँचें",c_sub:"सात नंबर भरें और ताज़ा ड्रॉ के मुकाबले उनका नतीजा देखें।",
-c_your:"आपके सात नंबर",c_check:"जाँचें",c_clear:"मिटाएँ",c_err_dup:"ये नंबर एक से अधिक बार भरे गए हैं: {list}।",c_err:"1 से {n} के बीच सात अलग-अलग नंबर भरें।",
+c_your:"आपके सात नंबर",c_range:"1 से {n} तक की संख्याएँ।",c_check:"जाँचें",c_clear:"मिटाएँ",c_err_dup:"ये नंबर एक से अधिक बार भरे गए हैं: {list}।",c_err:"1 से {n} के बीच सात अलग-अलग नंबर भरें।",
 c_latest:"ताज़ा ड्रॉ के मुकाबले",c_latest_r:"7 में से {k} मिले",c_plus_bonus:"साथ में बोनस नंबर भी",
 c_best:"2009 से सबसे क़रीबी मेल",c_best_r:"7 में से {k}",c_best_more:"और {n} अन्य ड्रॉ",
 c_never:"यह संयोजन कभी नहीं निकला। कोई और भी नहीं — सभी {n} ड्रॉ अलग हैं।",
@@ -1059,7 +1071,8 @@ function renderFindings(){const ds=DRAWS,m=ds.length,cl=closest(),r=sumRange(),c
 
 /* ---------- number checker ---------- */
 function renderChkInputs(){const N=POOL();
-  $('#chkIn').innerHTML=Array.from({length:7},(_,i)=>`<input type="number" min="1" max="${N}" inputmode="numeric" aria-label="${i+1}" value="${S.chk[i]||''}">`).join('')}
+  $('#chkIn').innerHTML=Array.from({length:7},(_,i)=>`<input type="number" min="1" max="${N}" inputmode="numeric" aria-label="${i+1}" value="${S.chk[i]||''}">`).join('');
+  const r=$('#chkRange');if(r)r.textContent=t('c_range',{n:N})}
 function readChk(){return $$('#chkIn input').map(i=>parseInt(i.value,10)).filter(v=>!isNaN(v))}
 function chkIssues(){const N=POOL(),els=$$('#chkIn input'),vals=els.map(i=>i.value.trim()),seen={},dup=new Set();
   vals.forEach(v=>{if(!v)return;if(seen[v])dup.add(v);seen[v]=1});
