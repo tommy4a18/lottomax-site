@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-04",
-  "jackpot": 55000000,
+  "date": "2026-12-08",
+  "jackpot": 60000000,
   "maxplus": {
-    "count": 55,
+    "count": 60,
     "amount": 100000
   },
   "source": "PlayNow 頭獎 (BCLC 官方)",
-  "updated": "2026-12-01 22:44"
+  "updated": "2026-12-04 22:19"
 }
